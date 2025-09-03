@@ -9,15 +9,34 @@ import threading
 import json
 import time
 import logging
-from cryptography.fernet import Fernet
-from cryptography.hazmat.primitives import hashes
-from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 import base64
 import os
-from colorama import init, Fore, Style
 
-# Инициализация colorama для цветного вывода
-init()
+# Безопасный импорт cryptography
+try:
+    from cryptography.fernet import Fernet
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    CRYPTOGRAPHY_AVAILABLE = True
+except ImportError:
+    print("Ошибка: Не установлена библиотека cryptography")
+    print("Установите: pip install cryptography")
+    CRYPTOGRAPHY_AVAILABLE = False
+
+# Безопасный импорт colorama
+try:
+    from colorama import init, Fore, Style
+    init()
+    COLORAMA_AVAILABLE = True
+except ImportError:
+    # Заглушки если colorama не установлен
+    class ColorStub:
+        def __getattr__(self, name):
+            return ""
+    
+    Fore = ColorStub()
+    Style = ColorStub()
+    COLORAMA_AVAILABLE = False
 
 # Настройка логирования
 logging.basicConfig(
@@ -31,6 +50,9 @@ logging.basicConfig(
 
 class VPNClient:
     def __init__(self, server_host, server_port, password, nickname):
+        if not CRYPTOGRAPHY_AVAILABLE:
+            raise ImportError("Библиотека cryptography не установлена")
+            
         self.server_host = server_host
         self.server_port = server_port
         self.password = password

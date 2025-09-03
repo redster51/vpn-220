@@ -9,9 +9,21 @@ import subprocess
 import os
 import json
 import time
-from colorama import init, Fore, Style
 
-init()
+# Безопасный импорт colorama
+try:
+    from colorama import init, Fore, Style
+    init()
+    COLORAMA_AVAILABLE = True
+except ImportError:
+    # Заглушки если colorama не установлен
+    class ColorStub:
+        def __getattr__(self, name):
+            return ""
+    
+    Fore = ColorStub()
+    Style = ColorStub()
+    COLORAMA_AVAILABLE = False
 
 class AutoVPNClient:
     def __init__(self):

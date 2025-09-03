@@ -7,9 +7,21 @@
 import sys
 import subprocess
 import os
-from colorama import init, Fore, Style
 
-init()
+# Безопасный импорт colorama
+try:
+    from colorama import init, Fore, Style
+    init()
+    COLORAMA_AVAILABLE = True
+except ImportError:
+    # Заглушки если colorama не установлен
+    class ColorStub:
+        def __getattr__(self, name):
+            return ""
+    
+    Fore = ColorStub()
+    Style = ColorStub()
+    COLORAMA_AVAILABLE = False
 
 def show_banner():
     """Показать баннер"""

@@ -9,9 +9,21 @@ import subprocess
 import os
 import json
 import socket
-from colorama import init, Fore, Style
 
-init()
+# Безопасный импорт colorama
+try:
+    from colorama import init, Fore, Style
+    init()
+    COLORAMA_AVAILABLE = True
+except ImportError:
+    # Заглушки если colorama не установлен
+    class ColorStub:
+        def __getattr__(self, name):
+            return ""
+    
+    Fore = ColorStub()
+    Style = ColorStub()
+    COLORAMA_AVAILABLE = False
 
 class AutoVPNServer:
     def __init__(self):
